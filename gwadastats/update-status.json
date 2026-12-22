@@ -1,10 +1,10 @@
 {
-  "lastAttempt": "2026-12-21T19:49:23+00:00",
-  "runId": "50884555402",
+  "lastAttempt": "2026-12-22T17:34:01+00:00",
+  "runId": "51124321132",
   "runAttempt": "1",
   "categories": {
     "homicides": {
-      "lastSuccess": "2026-12-21T19:49:23+00:00",
+      "lastSuccess": "2026-12-22T17:34:01+00:00",
       "outcome": "unchanged",
       "source": "https://rci.fm/guadeloupe/infos/Faits-divers/Meurtre-au-Gosier-un-suspect-en-garde-vue",
       "errors": [],
@@ -12,17 +12,17 @@
       "verifiedThrough": "2026-09-06"
     },
     "roads": {
-      "lastSuccess": "2026-12-21T19:49:23+00:00",
-      "outcome": "unchanged",
+      "lastSuccess": "2026-12-22T17:34:01+00:00",
+      "outcome": "updated",
       "source": "https://www.guadeloupe.gouv.fr/Actions-de-l-Etat/Securite/Securite-routiere/L-accidentalite-en-chiffres/Les-chiffres-de-l-accidentalite-barometres-mensuels-autres-donnees",
       "errors": [],
       "issues": [],
-      "verifiedThrough": "2026-12-13"
+      "verifiedThrough": "2026-12-20"
     }
   },
   "warnings": [],
   "changed": true,
   "verifiedCategories": 2,
   "referenceYear": 2026,
-  "checkedArticles": 43
+  "checkedArticles": 44
 }
