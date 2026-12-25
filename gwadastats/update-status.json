@@ -1,10 +1,10 @@
 {
-  "lastAttempt": "2026-12-24T17:16:24+00:00",
-  "runId": "51632598783",
+  "lastAttempt": "2026-12-25T17:14:37+00:00",
+  "runId": "51820224018",
   "runAttempt": "1",
   "categories": {
     "homicides": {
-      "lastSuccess": "2026-12-24T17:16:24+00:00",
+      "lastSuccess": "2026-12-25T17:14:37+00:00",
       "outcome": "unchanged",
       "source": "https://rci.fm/guadeloupe/infos/Faits-divers/Meurtre-au-Gosier-un-suspect-en-garde-vue",
       "errors": [],
@@ -12,20 +12,11 @@
       "verifiedThrough": "2026-09-06"
     },
     "roads": {
-      "lastSuccess": "2026-12-23T17:19:11+00:00",
-      "outcome": "fallback",
-      "source": "https://www.guadeloupe.developpement-durable.gouv.fr/accidentalite-remontees-rapides-a305.html",
-      "errors": [
-        "https://www.guadeloupe.gouv.fr/Actions-de-l-Etat/Securite/Securite-routiere/L-accidentalite-en-chiffres/Les-chiffres-de-l-accidentalite-barometres-mensuels-autres-donnees: RemoteDisconnected: Remote end closed connection without response",
-        "An older backup total was verified; the displayed newer record was not reverified"
-      ],
-      "issues": [
-        {
-          "kind": "transport",
-          "source": "https://www.guadeloupe.gouv.fr/Actions-de-l-Etat/Securite/Securite-routiere/L-accidentalite-en-chiffres/Les-chiffres-de-l-accidentalite-barometres-mensuels-autres-donnees",
-          "message": "RemoteDisconnected: Remote end closed connection without response"
-        }
-      ],
+      "lastSuccess": "2026-12-25T17:14:37+00:00",
+      "outcome": "unchanged",
+      "source": "https://www.guadeloupe.gouv.fr/Actions-de-l-Etat/Securite/Securite-routiere/L-accidentalite-en-chiffres/Les-chiffres-de-l-accidentalite-barometres-mensuels-autres-donnees",
+      "errors": [],
+      "issues": [],
       "verifiedThrough": "2026-12-20"
     }
   },
@@ -33,5 +24,5 @@
   "changed": true,
   "verifiedCategories": 2,
   "referenceYear": 2026,
-  "checkedArticles": 43
+  "checkedArticles": 42
 }
