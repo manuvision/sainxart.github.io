@@ -443,5 +443,28 @@ class FetchRetries(unittest.TestCase):
                 sleep.assert_not_called()
 
 
+class PreserveArchive(unittest.TestCase):
+    def test_archive_tracks_2026_then_survives_rollover(self):
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder) / "data.json"
+            previous = current_snapshot()
+            latest = deepcopy(previous)
+            latest["roads"]["count"] += 1
+            c.preserve_2026_archive(data, previous, previous)
+            archive = data.with_name("data-2026.json")
+            self.assertEqual(c.json.loads(archive.read_text()), previous)
+            c.preserve_2026_archive(data, previous, latest)
+            self.assertEqual(c.json.loads(archive.read_text()), latest)
+            next_year = deepcopy(latest)
+            next_year["year"] = 2027
+            next_year["reviewedAt"] = "2027-01-01"
+            for category in ("roads", "homicides"):
+                next_year[category].update(count=0, asOf="2027-01-01", publishedAt="2027-01-01", updatedAt="2027-01-01", checkedAt="2027-01-01")
+            c.preserve_2026_archive(data, latest, next_year)
+            self.assertEqual(c.json.loads(archive.read_text()), latest)
+            c.preserve_2026_archive(data, next_year, next_year)
+            self.assertEqual(c.json.loads(archive.read_text()), latest)
+
+
 if __name__ == "__main__":
     unittest.main()

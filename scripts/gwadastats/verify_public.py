@@ -9,7 +9,7 @@ from urllib.request import Request, urlopen
 def main():
     expected = {
         name: json.loads(Path('gwadastats', name).read_text(encoding='utf-8'))
-        for name in ('data.json', 'update-status.json')
+        for name in ('data.json', 'data-2026.json', 'update-status.json')
     }
     last_error = 'Publication pending'
     deadline = time.monotonic() + 7 * 60

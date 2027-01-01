@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {summarize, referenceState} from '../../gwadastats/data.js';
+import {summarize, referenceState, requestedYear, snapshotForYear, ARCHIVE_YEAR} from '../../gwadastats/data.js';
 import {COPY} from '../../gwadastats/content.js';
 
 const snapshot = JSON.parse(await readFile(new URL('../../gwadastats/data.json', import.meta.url), 'utf8'));
@@ -92,3 +92,31 @@ for (const locale of ['fr','en']) {
   }
 }
 console.log(`PASS: record structure, independent category checks, source dates, FR/EN rendering and year rollover. ${summary.year}: ${summary.homicides} + ${summary.roads} = ${summary.total}; latest successful check ${snapshot.reviewedAt}.`);
+// The public 2026 link remains valid after data.json advances to 2027.
+const archived = JSON.parse(await readFile(new URL('../../gwadastats/data-2026.json', import.meta.url), 'utf8'));
+assert.equal(archived.year, ARCHIVE_YEAR);
+const archivedSummary = summarize(archived);
+assert.equal(archivedSummary.year, 2026);
+if (snapshot.year === ARCHIVE_YEAR) assert.deepEqual(archived, snapshot);
+const jan1 = new Date('2027-01-01T04:00:00Z');
+assert.equal(requestedYear('', jan1), 2027);
+assert.equal(requestedYear('?year=2026', jan1), 2026);
+assert.equal(requestedYear('?year=invalid', jan1), 2027);
+assert.deepEqual(snapshotForYear(archived, 2027), {snapshot:null, summary:null});
+assert.deepEqual(snapshotForYear(archived, 2026), {snapshot:archived, summary:archivedSummary});
+const nextYear = {...archived,year:2027,reviewedAt:'2027-01-01'};
+for (const category of ['homicides','roads']) nextYear[category] = {...archived[category],count:0,asOf:'2027-01-01',publishedAt:'2027-01-01',updatedAt:'2027-01-01',checkedAt:'2027-01-01'};
+assert.equal(snapshotForYear(nextYear, 2027).summary.total, 0, 'An actual verified zero is displayed, not a fabricated one');
+assert.deepEqual(snapshotForYear(nextYear, 2026), {snapshot:null,summary:null});
+for (const locale of ['fr','en']) {
+  const copy = COPY[locale];
+  const pending = copy.modal(null, null, 2027, copy.pending(2027));
+  assert(pending.includes(copy.pending(2027)) && pending.includes('122,2') === (locale === 'fr'));
+  assert(!pending.includes('class="formula"'));
+  assert(!/\b(?:undefined|NaN|Invalid Date)\b/.test(pending));
+  assert(pending.includes('https://www.observatoire-eau-guadeloupe.fr/'));
+  assert(copy.archiveLink(2026).includes('2026'));
+  assert(copy.currentLink(2027).includes('2027'));
+  assert(copy.modal(archivedSummary,archived).includes('= ' + archivedSummary.total));
+}
+console.log('PASS: current-year pending view, verified zero, permanent 2026 archive, timezone, and bilingual method details.');
