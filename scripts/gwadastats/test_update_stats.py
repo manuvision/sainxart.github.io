@@ -36,6 +36,30 @@ def roads(count=26, cutoff="30 août 2026", updated="01/09/2026", extra="", deal
     <li><b>{count} tué</b>s (37 en {year})</li><li>494 victimes (474 en {year})</li></ul>{extra}</html>'''
 
 
+def new_prefecture(cutoff="30 décembre 2026", updated="31/12/2026", count=44,
+                   summary_count=44, gendarmerie=34, police=10, prior_year=2025,
+                   summary_date=None, prefix=""):
+    # Minimal fixture drawn from the official publicly visible 31 Dec bulletin.
+    return f"""<html><h1>Les chiffres de l'accidentalité (baromètres mensuels, autres données)</h1>
+    <p>Mis à jour le&nbsp; {updated}</p>{prefix}
+    <p>Au {cutoff}, <b>{count} personnes ont perdu la vie sur les routes de Guadeloupe</b>, contre 49 à la même période en {prior_year}, soit une <b>baisse de 10 % de la mortalité routière</b>. <b>Les usagers vulnérables </b>représentent <b>59%</b> des personnes tués sur les routes du territoire.&nbsp;&nbsp;</p>
+    <p>En résumé <b>au {summary_date or cutoff}</b>, on enregistre <i>:</i></p>
+    <ul><li><b>{summary_count}</b> tués dont {gendarmerie} en zone gendarmerie et {police} en zone police</li>
+    <li><b>&nbsp; 6</b> tués à 30 jours (décédés dans les 30 jours après l'accident)</li>
+    <li><b>43</b> accidents mortels (23 en Basse-Terre ; 21 en Grande-Terre)</li>
+    <li><b>18 </b>tués présumés non responsables soit 41 % des tués</li></ul></html>"""
+
+
+def corroborated_rci(count=12, year=2026, combined=15, subset=9, body_count=None,
+                     heading=True, paragraph=True, published="2026-12-24", extra="", related=""):
+    # Synthetic counts; based on the structure of the 24 Dec RCI article.
+    head = f"<h2>{count}e homicide de l'année {year} en Guadeloupe</h2>" if heading else ""
+    report = (f"<p><strong>Il s'agit du {body_count if body_count is not None else count}e homicide de l'année {year} en Guadeloupe, "
+              f"et du {combined}e en comptant Saint-Martin, dont {subset} commis par arme à feu.</strong></p>") if paragraph else ""
+    return rci(head + "<p>Informations sur le bilan.</p>" + report + extra,
+               published=published, updated=published, related=related)
+
+
 def current_snapshot():
     return {
         "year": 2026, "reviewedAt": "2026-09-09",
@@ -63,6 +87,31 @@ def network_fixture(overrides=None):
 
 
 class ExtractHomicides(unittest.TestCase):
+    def test_corroborated_rci_ordinal_uses_island_total_only(self):
+        item = c.extract_homicides(corroborated_rci(), NEW_ARTICLE, date(2027, 1, 1))
+        self.assertEqual((item["count"], item["asOf"], item["updatedAt"]),
+                         (12, "2026-12-24", "2026-12-24"))
+
+    def test_corroborated_rci_requires_both_body_claims(self):
+        for html in [corroborated_rci(heading=False), corroborated_rci(paragraph=False),
+                     corroborated_rci(heading=False, related="<h2>12e homicide de l'année 2026 en Guadeloupe</h2>"),
+                     corroborated_rci().replace("homicide de l'année", "tentative d'homicide de l'année"),
+                     corroborated_rci().replace("homicide de l'année", "homicide par arme à feu de l'année"),
+                     corroborated_rci().replace("en Guadeloupe", "en Guadeloupe et Martinique")]:
+            with self.subTest(html=html):
+                self.assertIsNone(c.extract_homicides(html, NEW_ARTICLE, date(2027, 1, 1)))
+
+    def test_corroborated_rci_rejects_conflicts_and_inconsistent_figures(self):
+        for html in [corroborated_rci(body_count=13), corroborated_rci(combined=11),
+                     corroborated_rci(subset=16), corroborated_rci(extra="<h2>13e homicide de l'année 2026 en Guadeloupe</h2>"),
+                     corroborated_rci(extra="<p>13 homicides depuis le début de l'année en Guadeloupe.</p>")]:
+            with self.subTest(html=html), self.assertRaises(c.SourceError):
+                c.extract_homicides(html, NEW_ARTICLE, date(2027, 1, 1))
+
+    def test_corroborated_rci_does_not_seed_a_retrospective_year(self):
+        self.assertIsNone(c.extract_homicides(corroborated_rci(published="2027-01-01"),
+                                              NEW_ARTICLE, date(2027, 1, 1)))
+
     def extract(self, body, **kwargs):
         return c.extract_homicides(rci(body, **kwargs), ARTICLE, TODAY)
 
@@ -136,6 +185,29 @@ class ExtractHomicides(unittest.TestCase):
 
 
 class ExtractRoads(unittest.TestCase):
+    def test_new_prefecture_dated_island_total(self):
+        record = c.extract_roads(new_prefecture(), c.PREFECTURE, date(2027, 1, 1))
+        self.assertEqual((record["count"], record["asOf"], record["updatedAt"]),
+                         (44, "2026-12-30", "2026-12-31"))
+
+    def test_new_prefecture_rejects_unconfirmed_different_dates_and_totals(self):
+        for html in [new_prefecture(summary_count=43), new_prefecture(gendarmerie=33),
+                     new_prefecture(summary_date="29 décembre 2026")]:
+            with self.subTest(html=html), self.assertRaises(c.SourceError):
+                c.extract_roads(html, c.PREFECTURE, date(2027, 1, 1))
+
+    def test_new_prefecture_requires_prior_year_and_corroborating_summary(self):
+        for html in [new_prefecture(prior_year=2024), new_prefecture().replace("En résumé", "Autre bilan"),
+                     new_prefecture(prefix="<p>Bilan mensuel.</p>"),
+                     new_prefecture().replace("ont perdu la vie sur les routes de Guadeloupe",
+                                               "ont perdu la vie sur les routes de Guadeloupe et de Martinique")]:
+            with self.subTest(html=html):
+                self.assertIsNone(c.extract_roads(html, c.PREFECTURE, date(2027, 1, 1)))
+
+    def test_new_prefecture_does_not_relax_deal_format(self):
+        html = new_prefecture().replace("Les chiffres de l'accidentalité", "Accidentalité - Remontées Rapides")
+        self.assertIsNone(c.extract_roads(html, c.DEAL, date(2027, 1, 1)))
+
     def test_new_deal_bulletin_has_publication_date_without_revision(self):
         # DEAL's live 15 September bulletin uses <time> with no update label.
         body = roads(27, "13/09/2026", "15/09/2026", deal=True)
@@ -185,6 +257,36 @@ class ExtractRoads(unittest.TestCase):
 
 
 class Collection(unittest.TestCase):
+    def test_corroborated_archive_records_remain_eligible_after_rollover(self):
+        fixture = network_fixture({c.PREFECTURE: new_prefecture(),
+                                   c.RCI_RSS: f"<rss><channel><item><link>{NEW_ARTICLE}</link></item></channel></rss>",
+                                   NEW_ARTICLE: corroborated_rci(count=42, combined=45, subset=38)})
+        output, status, code = c.collect(current_snapshot(), today=date(2027, 1, 1), fetcher=fixture)
+        self.assertEqual(output["year"], 2026)
+        self.assertEqual((output["homicides"]["count"], output["homicides"]["asOf"]), (42, "2026-12-24"))
+        self.assertEqual((output["roads"]["count"], output["roads"]["asOf"]), (44, "2026-12-30"))
+        self.assertEqual(status["verifiedCategories"], 2)
+        self.assertEqual([status["categories"][key]["outcome"] for key in ("homicides", "roads")],
+                         ["updated", "updated"])
+        self.assertEqual(code, 0)
+        # A further successful check preserves the archive dates and does not
+        # turn a verified archive into a current-year estimate.
+        again, next_status, code = c.collect(output, status, today=date(2027, 1, 1), fetcher=fixture)
+        self.assertEqual(again, output)
+        self.assertEqual([next_status["categories"][key]["outcome"] for key in ("homicides", "roads")],
+                         ["unchanged", "unchanged"])
+        self.assertEqual(code, 0)
+
+    def test_new_prefecture_updates_archive_without_seeding_new_year(self):
+        fixture = network_fixture({c.PREFECTURE: new_prefecture()})
+        output, status, code = c.collect(current_snapshot(), today=date(2027, 1, 1), fetcher=fixture)
+        self.assertEqual(output["year"], 2026)
+        self.assertEqual((output["roads"]["count"], output["roads"]["asOf"]), (44, "2026-12-30"))
+        self.assertEqual(output["homicides"]["count"], current_snapshot()["homicides"]["count"])
+        self.assertEqual(status["categories"]["roads"]["outcome"], "updated")
+        self.assertTrue(any("Waiting" in warning for warning in status["warnings"]))
+        self.assertEqual(code, 0)
+
     def test_older_backup_does_not_extend_network_outage_grace(self):
         before = current_snapshot()
         previous = {"categories": {"roads": {"lastSuccess": "2026-09-09T09:00:00+00:00"}}}
