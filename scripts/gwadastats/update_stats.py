@@ -261,6 +261,31 @@ def extract_homicides(html: str, source: str, today: date) -> dict | None:
         if cutoff[:4] != reference_year:
             continue
         candidates.append(make_record(int(matches[0]), cutoff, published, updated, "RCI", source, today))
+    # A different RCI format (observed 24 Dec 2026) states the island-only
+    # ordinal in a standalone body line and repeats it in a separate, mixed-
+    # territory sentence. Require both precise statements to agree. Do not
+    # relax the territory gate above or derive a value from the combined total.
+    ordinal = r"(\d{1,3})(?:e|eme) homicide de l.?annee (20\d{2}) en guadeloupe"
+    heading_pattern = re.compile(ordinal)
+    confirmation_pattern = re.compile(
+        r"il s.?agit du " + ordinal + r", et du (\d{1,3})(?:e|eme) en comptant saint[- ]martin"
+        r", dont (\d{1,3}) commis par arme a feu[.!]?"
+    )
+    body_lines = [fold(line) for line in page.body.splitlines() if line.strip()]
+    headings = {(int(match[1]), match[2]) for line in body_lines
+                if (match := heading_pattern.fullmatch(line))}
+    confirmations = {tuple(match.groups()) for line in body_lines
+                     if (match := confirmation_pattern.fullmatch(line))}
+    if headings and confirmations:
+        values = {(int(count), year) for count, year, _, _ in confirmations}
+        if len(headings) != 1 or values != headings:
+            raise SourceError("Conflicting island-only ordinal and corroborating RCI claim")
+        count, year = next(iter(headings))
+        if any(int(combined) < count or int(subset) > int(combined)
+               for _, _, combined, subset in confirmations):
+            raise SourceError("Inconsistent accompanying figures in RCI claim")
+        if year == published[:4]:
+            candidates.append(make_record(count, published, published, updated, "RCI", source, today))
     if not candidates:
         return None
     if len({(item["count"], item["asOf"]) for item in candidates}) != 1:
@@ -304,6 +329,38 @@ def extract_roads(html: str, source: str, today: date) -> dict | None:
             continue
         publisher = "Préfecture de Guadeloupe" if source == PREFECTURE else "DEAL de Guadeloupe"
         candidates.append(make_record(int(tally[1]), cutoff, published, updated, publisher, source, today))
+    # The Préfecture changed its year-to-date bulletin format at year-end
+    # 2026: an island-wide dated statement compares against the same period
+    # of the prior year, followed by a dated summary with a territorial split.
+    # Require both statements, agreeing on the date and total, and the prior
+    # year comparison. Do not mistake deaths within 30 days, fatal crashes,
+    # responsibility or a zone-only breakdown for the cumulative total.
+    if source == PREFECTURE:
+        intro_pattern = (r"\bau\s+(" + DATE_PATTERN + r")\s*,\s*(\d{1,3})\s+personnes ont perdu la vie "
+                         r"sur les routes de guadeloupe\s*,\s*contre\s+\d{1,3}\s+a la meme periode en\s+(20\d{2})\b")
+        summary_pattern = (r"\ben resume\s+au\s+(" + DATE_PATTERN + r")\s*,\s*on enregistre\s*:\s*"
+                           r"(\d{1,3})\s+tue\s*s\s+dont\s+(\d{1,3})\s+en zone gendarmerie\s+et\s+"
+                           r"(\d{1,3})\s+en zone police\b")
+        for intro in re.finditer(intro_pattern, text):
+            cutoff = parse_date(intro[1])
+            prefix = text[max(0, intro.start() - 180):intro.start()]
+            if re.search(r"\b(?:ce mois|cette semaine|mois de|semaine du|bilan mensuel|bilan hebdomadaire|pendant le mois|durant le mois)\b", prefix):
+                continue
+            if int(intro[3]) != int(cutoff[:4]) - 1:
+                continue
+            # The summary must follow this particular introductory statement,
+            # not an unrelated archived paragraph or a historical table.
+            tail = text[intro.end():intro.end() + 550]
+            summary = re.search(summary_pattern, tail)
+            another_date = re.search(r"\bau\s+" + DATE_PATTERN, tail[:summary.start()] if summary else tail)
+            if not summary or another_date:
+                continue
+            if parse_date(summary[1]) != cutoff:
+                raise SourceError("Conflicting dates in official road summary")
+            if int(summary[2]) != int(intro[2]) or int(summary[3]) + int(summary[4]) != int(summary[2]):
+                raise SourceError("Conflicting totals in official road summary")
+            candidates.append(make_record(int(intro[2]), cutoff, published, updated,
+                                          "Préfecture de Guadeloupe", source, today))
     if not candidates:
         return None
     latest = max(item["asOf"] for item in candidates)
