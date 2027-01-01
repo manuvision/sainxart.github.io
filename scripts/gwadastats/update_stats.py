@@ -547,6 +547,15 @@ def write_json(path: Path, value: dict) -> None:
     temporary.replace(path)
 
 
+def preserve_2026_archive(data_path: Path, snapshot: dict, output: dict) -> None:
+    archive = output if output["year"] == 2026 else snapshot if snapshot["year"] == 2026 else None
+    if archive is not None:
+        validate_snapshot(archive)
+        target = data_path.with_name("data-2026.json")
+        if not target.exists() or json.loads(target.read_text(encoding="utf-8-sig")) != archive:
+            write_json(target, archive)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, required=True, help="Gwada Stats data.json path")
@@ -561,6 +570,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
     if not args.dry_run:
+        preserve_2026_archive(args.data, snapshot, output)
         if output != snapshot:
             write_json(args.data, output)
         write_json(args.status, status)
