@@ -1,10 +1,10 @@
 {
-  "lastAttempt": "2027-01-01T20:48:13+00:00",
-  "runId": "53197488410",
+  "lastAttempt": "2027-01-01T21:05:21+00:00",
+  "runId": "53199514675",
   "runAttempt": "1",
   "categories": {
     "homicides": {
-      "lastSuccess": "2027-01-01T20:48:13+00:00",
+      "lastSuccess": "2027-01-01T21:05:21+00:00",
       "outcome": "unchanged",
       "source": "https://rci.fm/guadeloupe/infos/Faits-divers/Pointe-Pitre-un-homme-tue-par-balle-pres-de-limmeuble-Plocoste",
       "errors": [],
@@ -12,7 +12,7 @@
       "verifiedThrough": "2026-12-24"
     },
     "roads": {
-      "lastSuccess": "2027-01-01T20:48:13+00:00",
+      "lastSuccess": "2027-01-01T21:05:21+00:00",
       "outcome": "unchanged",
       "source": "https://www.guadeloupe.gouv.fr/Actions-de-l-Etat/Securite/Securite-routiere/L-accidentalite-en-chiffres/Les-chiffres-de-l-accidentalite-barometres-mensuels-autres-donnees",
       "errors": [],
