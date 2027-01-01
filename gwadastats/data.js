@@ -26,7 +26,24 @@ export function summarize(snapshot) {
   return {total, year: snapshot.year, homicides: snapshot.homicides.count, roads: snapshot.roads.count};
 }
 
+export const ARCHIVE_YEAR = 2026;
+const yearFormatter = new Intl.DateTimeFormat('en', {timeZone: 'America/Guadeloupe', year: 'numeric'});
+
+export function currentYear(now = new Date()) {
+  return Number(yearFormatter.format(now));
+}
+
 export function referenceState(now = new Date(), year) {
-  const localYear = Number(new Intl.DateTimeFormat('en', {timeZone: 'America/Guadeloupe', year: 'numeric'}).format(now));
-  return localYear === year ? 'current' : 'archive';
+  return currentYear(now) === year ? 'current' : 'archive';
+}
+
+export function requestedYear(search = '', now = new Date()) {
+  return new URLSearchParams(search).get('year') === String(ARCHIVE_YEAR) ? ARCHIVE_YEAR : currentYear(now);
+}
+
+// An earlier verified year is never presented as a current-year tally.
+// Keep the strict common-year source validation intact.
+export function snapshotForYear(snapshot, year) {
+  const summary = summarize(snapshot);
+  return summary.year === year ? {snapshot, summary} : {snapshot: null, summary: null};
 }

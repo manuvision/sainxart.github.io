@@ -10,5 +10,6 @@ dialog{padding:34px 38px;border:1px solid #ffffff18;border-radius:25px;max-width
 @media(max-width:600px){main{padding:0 16px}.counter{font-size:clamp(42px,12vw,58px)}.breakdown{max-width:340px}.sculpture-figure{height:clamp(250px,38svh,330px)}.primary-cta{padding-inline:23px}.units{margin-bottom:7px}dialog{padding:25px 23px;border-radius:21px}dialog .intro{font-size:18px}h1{font-size:16px}.site-header{padding-bottom:18px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 
+.year-nav{margin:10px auto 0;font-size:var(--small);line-height:1.5}.year-nav a{display:inline-block;padding:5px 10px;color:#aab3bf;text-decoration:underline;text-underline-offset:4px}.year-nav a:hover{color:#fff}
 .flow{font-size:var(--small);color:#8a96a5;line-height:1.5;margin:0}.bottle-note small{display:block;font-size:inherit;color:#737f8f;margin-top:3px}.total-metric strong{color:#fff}.total-metric>span:not(.metric-date){color:#e0e4e9}
 @media(max-width:390px){.primary-cta{min-height:50px;padding:13px 22px}}
