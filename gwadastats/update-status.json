@@ -1,10 +1,10 @@
 {
-  "lastAttempt": "2026-12-31T17:54:45+00:00",
-  "runId": "53012210927",
+  "lastAttempt": "2027-01-01T18:13:34+00:00",
+  "runId": "53178754046",
   "runAttempt": "1",
   "categories": {
     "homicides": {
-      "lastSuccess": "2026-12-31T17:54:45+00:00",
+      "lastSuccess": "2027-01-01T18:13:34+00:00",
       "outcome": "unchanged",
       "source": "https://rci.fm/guadeloupe/infos/Faits-divers/Meurtre-au-Gosier-un-suspect-en-garde-vue",
       "errors": [],
@@ -29,9 +29,11 @@
       "verifiedThrough": "2026-12-20"
     }
   },
-  "warnings": [],
+  "warnings": [
+    "Waiting for verified 2027 totals in both categories; retaining the dated 2026 archive"
+  ],
   "changed": true,
   "verifiedCategories": 2,
   "referenceYear": 2026,
-  "checkedArticles": 42
+  "checkedArticles": 45
 }
