@@ -1,6 +1,6 @@
 {
   "year": 2026,
-  "reviewedAt": "2027-01-01",
+  "reviewedAt": "2027-01-02",
   "homicides": {
     "count": 42,
     "asOf": "2026-12-24",
@@ -8,7 +8,7 @@
     "updatedAt": "2026-12-24",
     "publisher": "RCI",
     "source": "https://rci.fm/guadeloupe/infos/Faits-divers/Pointe-Pitre-un-homme-tue-par-balle-pres-de-limmeuble-Plocoste",
-    "checkedAt": "2027-01-01"
+    "checkedAt": "2027-01-02"
   },
   "roads": {
     "count": 44,
@@ -17,6 +17,6 @@
     "updatedAt": "2026-12-31",
     "publisher": "Préfecture de Guadeloupe",
     "source": "https://www.guadeloupe.gouv.fr/Actions-de-l-Etat/Securite/Securite-routiere/L-accidentalite-en-chiffres/Les-chiffres-de-l-accidentalite-barometres-mensuels-autres-donnees",
-    "checkedAt": "2027-01-01"
+    "checkedAt": "2027-01-02"
   }
 }
